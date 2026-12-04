@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -14,7 +15,13 @@ import tkinter as tk
 
 INTERVAL_SECONDS = 5
 LOCK_PORT = 47621
-APP_DIR = Path.home() / "AppData" / "Roaming" / "CryptoFloat"
+APP_DIR = (
+    Path.home() / "Library" / "Application Support" / "CryptoFloat"
+    if sys.platform == "darwin"
+    else Path.home() / "AppData" / "Roaming" / "CryptoFloat"
+    if sys.platform == "win32"
+    else Path.home() / ".config" / "CryptoFloat"
+)
 STATE_PATH = APP_DIR / "window.json"
 OLD_STATE_PATH = Path.home() / "AppData" / "Roaming" / "BtcFloat" / "window.json"
 TICKERS_URL = "https://www.okx.com/api/v5/market/tickers?instType=SPOT"
@@ -93,7 +100,7 @@ def _quote_from_row(symbol: str, row: dict | None) -> tuple[str, Decimal | None,
     if not row or row.get("last") in (None, ""):
         return symbol, None, None
     last = Decimal(row["last"])
-    opened = Decimal(row.get("open24h") or "0")
+    opened = Decimal(row.get("sodUtc8") or "0")
     change = None if opened == 0 else (last - opened) / opened * Decimal(100)
     return symbol, last, change
 
